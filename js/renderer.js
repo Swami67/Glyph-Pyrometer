@@ -80,3 +80,70 @@ function renderMonolithObelisks(ctx, state) {
   }
   ctx.restore();
 }
+
+function renderPlayerTetherAndDrag(ctx, state) {
+  const nearest = getNearestReachableNode(state);
+  if (nearest && state.status === 'playing') {
+    const px = state.player.x + state.player.w * 0.5;
+    const py = state.player.y + state.player.h * 0.4;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(nearest.x, nearest.y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('[E] ETCH  [Q] SHIFT RAIL', nearest.x, nearest.y - 32);
+    ctx.restore();
+  }
+
+  if (state.draggingNodeId) {
+    const dragNode = state.nodes.find((n) => n.id === state.draggingNodeId);
+    if (dragNode) {
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(dragNode.x, dragNode.y);
+      ctx.lineTo(state.dragPointer.x, state.dragPointer.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+export function renderScene(ctx, state) {
+  ctx.save();
+  if (state.shakeTime > 0) {
+    const dx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+    const dy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+    ctx.translate(dx, dy);
+  }
+
+  renderBackdrop(ctx, state);
+  renderMonolithObelisks(ctx, state);
+  renderPlatforms(ctx, state.platforms);
+  renderPillars(ctx, state.pillars, state.player.sheltered);
+  renderKilns(ctx, state);
+  renderPyrometer(ctx, state);
+  renderPlayer(ctx, state.player, state.elapsed);
+  renderPlayerTetherAndDrag(ctx, state);
+  renderWind(ctx, state);
+  renderParticles(ctx, state);
+
+  if (state.flashAlpha > 0) {
+    ctx.fillStyle = state.flashColor;
+    ctx.globalAlpha = state.flashAlpha;
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+  renderHud(ctx, state);
+}
