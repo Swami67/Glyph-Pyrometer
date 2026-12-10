@@ -95,3 +95,71 @@ export function updatePlayer(state, dt) {
     player.etchPulse = Math.max(0, player.etchPulse - dt);
   }
 }
+
+export function renderPlayer(ctx, player, time) {
+  ctx.save();
+  const cx = player.x + player.w * 0.5;
+  const cy = player.y + player.h * 0.5;
+  ctx.translate(cx, cy);
+  ctx.scale(player.facing, 1);
+
+  const bob = player.grounded ? Math.sin(player.runCycle) * 2.2 : -1.5;
+
+  // Flowing desert cloak
+  ctx.fillStyle = '#9a3412';
+  ctx.beginPath();
+  ctx.moveTo(-8, -8 + bob);
+  ctx.lineTo(-16 - Math.sin(time * 8) * 2, 16);
+  ctx.lineTo(4, 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Tunic body
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(-9, -8 + bob, 18, 22);
+
+  // Brass chest harness
+  ctx.fillStyle = '#fcd34d';
+  ctx.fillRect(-7, -2 + bob, 14, 3);
+
+  // Legs
+  const stride = player.grounded ? Math.sin(player.runCycle) * 5 : 3;
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(-7 + stride * 0.5, 14, 5, 9);
+  ctx.fillRect(2 - stride * 0.5, 14, 5, 9);
+
+  // Hooded head & visor
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.arc(0, -14 + bob, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(1, -17 + bob, 7, 5);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(4, -16 + bob, 3, 3);
+
+  // Etching stylus staff
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(8, 4 + bob);
+  ctx.lineTo(15, -14 + bob);
+  ctx.stroke();
+
+  ctx.fillStyle = player.etchPulse > 0 ? '#67e8f9' : '#fef08a';
+  ctx.beginPath();
+  ctx.arc(15, -14 + bob, player.etchPulse > 0 ? 5.5 : 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  if (player.sheltered) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(player.x - 4, player.y - 4, player.w + 8, player.h + 8);
+    ctx.restore();
+  }
+}
