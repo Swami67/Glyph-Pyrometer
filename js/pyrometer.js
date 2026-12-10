@@ -112,3 +112,86 @@ export function drawFilamentGlyph(ctx, glyph, x, y, radius, color) {
   }
   ctx.restore();
 }
+
+export function moveNodeToSlot(state, nodeId, targetSlotId) {
+  const node = state.nodes.find((n) => n.id === nodeId);
+  const currentSlot = node ? getSlotById(state, node.slotId) : null;
+  const targetSlot = getSlotById(state, targetSlotId);
+  if (!node || !currentSlot || !targetSlot) return false;
+  if (currentSlot.id === targetSlot.id) return false;
+
+  if (!currentSlot.neighbors.includes(targetSlot.id)) {
+    showToast(state, 'Move nodes along linked rail channels!', 1.4);
+    return false;
+  }
+
+  if (getNodeAtSlot(state, targetSlot.id)) {
+    showToast(state, 'Slot already holds a node!', 1.2);
+    return false;
+  }
+
+  node.slotId = targetSlot.id;
+  node.railId = targetSlot.railId;
+  node.targetX = targetSlot.x;
+  node.targetY = targetSlot.y;
+  node.pulse = 0.3;
+  state.player.etchPulse = 0.2;
+
+  spawnBurst(state, targetSlot.x, targetSlot.y, CHARGES[node.charge].color, 10, 110, 0.35);
+  audio.playSlide();
+  return true;
+}
+
+export function shiftNodeHorizontally(state, nodeId, dir) {
+  const node = state.nodes.find((n) => n.id === nodeId);
+  const currentSlot = node ? getSlotById(state, node.slotId) : null;
+  if (!node || !currentSlot) return false;
+
+  const candidates = currentSlot.neighbors
+    .map((id) => getSlotById(state, id))
+    .filter((s) => s && !getNodeAtSlot(state, s.id) && Math.sign(s.x - currentSlot.x) === dir)
+    .sort((a, b) => Math.abs(a.x - currentSlot.x) - Math.abs(b.x - currentSlot.x));
+
+  if (candidates.length === 0) return false;
+  return moveNodeToSlot(state, nodeId, candidates[0].id);
+}
+
+export function transferNodeBetweenRails(state, nodeId) {
+  const node = state.nodes.find((n) => n.id === nodeId);
+  const currentSlot = node ? getSlotById(state, node.slotId) : null;
+  if (!node || !currentSlot) return false;
+
+  const railLinks = currentSlot.neighbors
+    .map((id) => getSlotById(state, id))
+    .filter((s) => s && s.railId !== currentSlot.railId && !getNodeAtSlot(state, s.id));
+
+  if (railLinks.length > 0) {
+    return moveNodeToSlot(state, nodeId, railLinks[0].id);
+  }
+
+  const fallback = currentSlot.neighbors
+    .map((id) => getSlotById(state, id))
+    .filter((s) => s && !getNodeAtSlot(state, s.id));
+
+  if (fallback.length > 0) {
+    return moveNodeToSlot(state, nodeId, fallback[0].id);
+  }
+
+  showToast(state, 'No open linked rail slot!', 1.2);
+  return false;
+}
+
+export function updatePyrometer(state, dt) {
+  for (const node of state.nodes) {
+    const lerp = Math.min(1, dt * 14);
+    node.x += (node.targetX - node.x) * lerp;
+    node.y += (node.targetY - node.y) * lerp;
+    if (node.pulse > 0) node.pulse = Math.max(0, node.pulse - dt);
+    if (node.erodedTimer > 0) node.erodedTimer = Math.max(0, node.erodedTimer - dt);
+  }
+  for (const rail of state.rails) {
+    if (rail.overloadFlash > 0) {
+      rail.overloadFlash = Math.max(0, rail.overloadFlash - dt);
+    }
+  }
+}
