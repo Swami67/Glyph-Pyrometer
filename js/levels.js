@@ -13,8 +13,8 @@ export const LEVELS = [
     platforms: [
       { id: 'l1-ground', x: 0, y: 584, w: 1120, h: 56, kind: 'ground' },
       { id: 'l1-plinth', x: 455, y: 500, w: 210, h: 20, kind: 'stone' },
-      { id: 'l1-west', x: 90, y: 480, w: 290, h: 24, kind: 'monolith' },
-      { id: 'l1-east', x: 740, y: 480, w: 290, h: 24, kind: 'monolith' },
+      { id: 'l1-west', x: 56, y: 480, w: 324, h: 24, kind: 'monolith' },
+      { id: 'l1-east', x: 740, y: 480, w: 324, h: 24, kind: 'monolith' },
       { id: 'l1-bridge', x: 345, y: 382, w: 430, h: 24, kind: 'obelisk' },
     ],
     pillars: [
@@ -101,7 +101,7 @@ export const LEVELS = [
       { id: 'l2-mid-w', x: 110, y: 398, w: 295, h: 22, kind: 'monolith' },
       { id: 'l2-mid-c', x: 455, y: 398, w: 210, h: 22, kind: 'monolith' },
       { id: 'l2-mid-e', x: 715, y: 398, w: 295, h: 22, kind: 'monolith' },
-      { id: 'l2-top', x: 265, y: 304, w: 590, h: 22, kind: 'obelisk' },
+      { id: 'l2-top', x: 260, y: 304, w: 615, h: 22, kind: 'obelisk' },
     ],
     pillars: [
       { id: 'p2-low-w', x: 392, y: 512, w: 28, h: 72 },
