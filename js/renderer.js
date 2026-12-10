@@ -53,3 +53,30 @@ export function renderBackdrop(ctx, state) {
   ctx.closePath();
   ctx.fill();
 }
+
+function renderMonolithObelisks(ctx, state) {
+  ctx.save();
+  const obelisks = [
+    { x: 185, y: 170, w: 34, h: 414 },
+    { x: 543, y: 145, w: 34, h: 439 },
+    { x: 900, y: 170, w: 34, h: 414 },
+  ];
+
+  for (const ob of obelisks) {
+    ctx.fillStyle = 'rgba(65, 38, 22, 0.72)';
+    ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+    ctx.beginPath();
+    ctx.moveTo(ob.x, ob.y);
+    ctx.lineTo(ob.x + ob.w * 0.5, ob.y - 26);
+    ctx.lineTo(ob.x + ob.w, ob.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Etched glowing vertical runes
+    ctx.fillStyle = `rgba(245, 158, 11, ${0.18 + Math.sin(state.elapsed * 2 + ob.x) * 0.08})`;
+    for (let ry = ob.y + 24; ry < ob.y + ob.h - 40; ry += 32) {
+      ctx.fillRect(ob.x + ob.w * 0.5 - 3, ry, 6, 14);
+    }
+  }
+  ctx.restore();
+}
