@@ -38,7 +38,45 @@ export function renderHud(ctx, state) {
     ctx.fillStyle = fil.color;
     ctx.font = 'bold 11px monospace';
     ctx.fillText(`${kiln.label}: ${fil.short}`, cx + 8, 25);
+
+    // Core Heat bar
+    ctx.fillStyle = '#140c07';
+    ctx.fillRect(cx + 8, 32, cardW - 16, 7);
+    ctx.fillStyle = kiln.heat > THERMAL.dangerThreshold ? '#ef4444' : '#f97316';
+    ctx.fillRect(cx + 8, 32, (cardW - 16) * (kiln.heat / THERMAL.maxHeat), 7);
+
+    // Regulation bar
+    ctx.fillStyle = '#140c07';
+    ctx.fillRect(cx + 8, 44, cardW - 16, 7);
+    ctx.fillStyle = kiln.regulated ? '#34d399' : fil.color;
+    ctx.fillRect(cx + 8, 44, (cardW - 16) * (kiln.regulation / THERMAL.regulationTarget), 7);
+
+    ctx.fillStyle = '#e7d5bc';
+    ctx.font = '10px monospace';
+    ctx.fillText(kiln.regulated ? 'LOCKED' : `HEAT ${Math.round(kiln.heat)}%`, cx + 8, 61);
   });
+
+  // Wind Forecast Panel on right
+  const wx = CANVAS_WIDTH - 246;
+  ctx.fillStyle = '#241810';
+  ctx.strokeStyle = state.wind && state.wind.phase === 'gust' ? '#f59e0b' : '#573923';
+  ctx.fillRect(wx, 10, 228, 56);
+  ctx.strokeRect(wx, 10, 228, 56);
+
+  ctx.font = 'bold 11px monospace';
+  if (!state.wind || !state.wind.enabled) {
+    ctx.fillStyle = '#34d399';
+    ctx.fillText('DESERT WIND: CALM (NO GUSTS)', wx + 10, 27);
+  } else if (state.wind.phase === 'calm') {
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(`WIND CALM (${state.wind.timer.toFixed(1)}s)`, wx + 10, 27);
+  } else if (state.wind.phase === 'telegraph') {
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(`GUST SOON (${state.wind.timer.toFixed(1)}s)`, wx + 10, 27);
+  } else {
+    ctx.fillStyle = '#f87171';
+    ctx.fillText(`ERODING WIND (${state.wind.timer.toFixed(1)}s)`, wx + 10, 27);
+  }
 
   ctx.restore();
 }
