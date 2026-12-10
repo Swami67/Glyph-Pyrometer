@@ -60,3 +60,28 @@ function loadLevel(index) {
   showToast(state, level.subtitle, 3.0);
   syncToolbar();
 }
+
+function update(dt) {
+  if (state.toastTimer > 0) {
+    state.toastTimer = Math.max(0, state.toastTimer - dt);
+  }
+  if (state.shakeTime > 0) {
+    state.shakeTime = Math.max(0, state.shakeTime - dt);
+    if (state.shakeTime === 0) state.shakeIntensity = 0;
+  }
+  if (state.flashAlpha > 0) {
+    state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.6);
+  }
+
+  updateParticles(state, dt);
+
+  if (state.status !== 'playing') return;
+
+  state.elapsed += dt;
+  updateWind(state, dt);
+  updatePlayer(state, dt);
+  updatePyrometer(state, dt);
+  checkSameChargeRailCollision(state);
+  updateKilns(state, dt);
+  evaluateKilnWinLose(state);
+}
