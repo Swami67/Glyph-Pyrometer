@@ -78,5 +78,35 @@ export function renderHud(ctx, state) {
     ctx.fillText(`ERODING WIND (${state.wind.timer.toFixed(1)}s)`, wx + 10, 27);
   }
 
+  // Selected Node & Charge Readout inside wind/status box
+  const selected = state.nodes.find((n) => n.id === state.selectedNodeId) || null;
+  if (selected) {
+    const chg = CHARGES[selected.charge];
+    const fil = FILAMENTS[selected.filament];
+    const nearTag = isPlayerNearNode(state.player, selected) ? 'IN REACH' : 'CLICK/TAB';
+    ctx.fillStyle = chg.color;
+    ctx.font = '11px monospace';
+    ctx.fillText(`${selected.id.toUpperCase()} [${chg.symbol}] ${fil.short} (${nearTag})`, wx + 10, 48);
+  } else {
+    ctx.fillStyle = '#c2a988';
+    ctx.font = '11px monospace';
+    ctx.fillText('Select node: 1-4 / Click', wx + 10, 48);
+  }
+
+  // Toast prompt banner
+  if (state.toastTimer > 0 && state.toastMessage) {
+    ctx.fillStyle = 'rgba(20, 12, 7, 0.86)';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    const tw = Math.min(540, Math.max(240, state.toastMessage.length * 8.2 + 32));
+    const tx = (CANVAS_WIDTH - tw) * 0.5;
+    ctx.fillRect(tx, 108, tw, 28);
+    ctx.strokeRect(tx, 108, tw, 28);
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.toastMessage, CANVAS_WIDTH * 0.5, 126);
+  }
+
   ctx.restore();
 }
