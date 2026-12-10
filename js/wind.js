@@ -74,3 +74,47 @@ function erodeWindwardFilament(state, direction) {
   spawnBurst(state, target.x, target.y, '#fcd34d', 12, 130, 0.45);
   showToast(state, `Desert Wind eroded ${target.label}'s glyph!`, 1.4);
 }
+
+export function renderWind(ctx, state) {
+  const wind = state.wind;
+  if (!wind || !wind.enabled) return;
+
+  if (wind.phase === 'telegraph') {
+    ctx.save();
+    const pulse = 0.35 + Math.abs(Math.sin(state.elapsed * 9)) * 0.4;
+    const edgeX = wind.direction > 0 ? 0 : CANVAS_WIDTH - 46;
+    const grad = ctx.createLinearGradient(edgeX, 0, edgeX + 46, 0);
+    if (wind.direction > 0) {
+      grad.addColorStop(0, `rgba(251, 191, 36, ${pulse})`);
+      grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+      grad.addColorStop(1, `rgba(251, 191, 36, ${pulse})`);
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(edgeX, HUD_HEIGHT, 46, CANVAS_HEIGHT - HUD_HEIGHT);
+
+    ctx.fillStyle = `rgba(254, 240, 138, ${0.7 + pulse * 0.3})`;
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    const arrow = wind.direction > 0 ? '>>> WIND INCOMING >>>' : '<<< WIND INCOMING <<<';
+    ctx.fillText(arrow, CANVAS_WIDTH * 0.5, HUD_HEIGHT + 24);
+    ctx.restore();
+  }
+
+  if (wind.phase === 'gust') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(217, 150, 72, 0.12)';
+    ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
+
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    const label =
+      wind.direction > 0
+        ? 'ERODING DESERT WIND >> SHELTER BEHIND PILLARS'
+        : '<< ERODING DESERT WIND SHELTER BEHIND PILLARS';
+    ctx.fillText(label, CANVAS_WIDTH * 0.5, HUD_HEIGHT + 24);
+    ctx.restore();
+  }
+}
