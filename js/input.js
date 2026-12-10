@@ -104,4 +104,77 @@ export function bindInput(canvas, state, callbacks) {
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+
+  const toCanvasCoords = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH,
+      y: ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT,
+    };
+  };
+
+  let dragStart = null;
+  let dragMoved = false;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.status === 'lost') {
+      callbacks.restart();
+      return;
+    }
+    if (state.status === 'won') {
+      if (state.levelId === 1) callbacks.loadLevel(1);
+      else callbacks.restart();
+      return;
+    }
+    if (state.status !== 'playing') return;
+
+    const pt = toCanvasCoords(e);
+    const hitNode = state.nodes.find((n) => Math.hypot(pt.x - n.x, pt.y - n.y) <= 28);
+    if (hitNode) {
+      state.selectedNodeId = hitNode.id;
+      state.draggingNodeId = hitNode.id;
+      state.dragPointer = pt;
+      dragStart = pt;
+      dragMoved = false;
+      return;
+    }
+
+    const hitSlot = state.slots.find((s) => Math.hypot(pt.x - s.x, pt.y - s.y) <= 24);
+    if (hitSlot && state.selectedNodeId) {
+      moveNodeToSlot(state, state.selectedNodeId, hitSlot.id);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pt = toCanvasCoords(e);
+    state.dragPointer = pt;
+    const hoverSlot = state.slots.find((s) => Math.hypot(pt.x - s.x, pt.y - s.y) <= 24);
+    state.hoveredSlotId = hoverSlot ? hoverSlot.id : null;
+    const hoverNode = state.nodes.find((n) => Math.hypot(pt.x - n.x, pt.y - n.y) <= 28);
+    state.hoveredNodeId = hoverNode ? hoverNode.id : null;
+
+    if (state.draggingNodeId && dragStart) {
+      if (Math.hypot(pt.x - dragStart.x, pt.y - dragStart.y) > 10) {
+        dragMoved = true;
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!state.draggingNodeId) return;
+    const pt = toCanvasCoords(e);
+    const nodeId = state.draggingNodeId;
+    state.draggingNodeId = null;
+
+    if (dragMoved) {
+      const targetSlot = state.slots.find((s) => Math.hypot(pt.x - s.x, pt.y - s.y) <= 38);
+      if (targetSlot) {
+        moveNodeToSlot(state, nodeId, targetSlot.id);
+      }
+    } else {
+      cycleNodeFilament(state, nodeId);
+    }
+    dragStart = null;
+    dragMoved = false;
+  });
 }
