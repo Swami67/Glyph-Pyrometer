@@ -1,0 +1,44 @@
+import { CANVAS_WIDTH, CHARGES, FILAMENTS, HUD_HEIGHT, THERMAL } from './config.js';
+import { isPlayerNearNode } from './pyrometer.js';
+
+export function renderHud(ctx, state) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(22, 14, 9, 0.92)';
+  ctx.fillRect(0, 0, CANVAS_WIDTH, HUD_HEIGHT);
+  ctx.strokeStyle = '#6b4e34';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, HUD_HEIGHT);
+  ctx.lineTo(CANVAS_WIDTH, HUD_HEIGHT);
+  ctx.stroke();
+
+  // Stage Title & Timer
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 15px "Segoe UI", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(state.levelTitle, 18, 25);
+
+  ctx.fillStyle = '#c2a988';
+  ctx.font = '12px monospace';
+  const regulatedCount = state.kilns.filter((k) => k.regulated).length;
+  ctx.fillText(`KILNS REGULATED: ${regulatedCount}/${state.kilns.length}   TIME: ${state.elapsed.toFixed(1)}s`, 18, 48);
+
+  // Kiln Cards
+  const cardStartX = 330;
+  const cardW = 166;
+  state.kilns.forEach((kiln, idx) => {
+    const cx = cardStartX + idx * (cardW + 12);
+    const fil = FILAMENTS[kiln.targetFilament];
+    ctx.fillStyle = '#241810';
+    ctx.strokeStyle = kiln.regulated ? '#34d399' : kiln.heat > THERMAL.dangerThreshold ? '#ef4444' : '#573923';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(cx, 10, cardW, 56);
+    ctx.strokeRect(cx, 10, cardW, 56);
+
+    ctx.fillStyle = fil.color;
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`${kiln.label}: ${fil.short}`, cx + 8, 25);
+  });
+
+  ctx.restore();
+}
