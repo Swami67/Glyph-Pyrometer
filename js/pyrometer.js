@@ -195,3 +195,44 @@ export function updatePyrometer(state, dt) {
     }
   }
 }
+
+export function wouldCauseSameChargeConflict(state, node, targetSlot) {
+  if (!node || !targetSlot) return false;
+  return state.nodes.some(
+    (other) => other.id !== node.id && other.railId === targetSlot.railId && other.charge === node.charge,
+  );
+}
+
+export function getRailChargeCounts(state, railId) {
+  let positive = 0;
+  let negative = 0;
+  for (const node of state.nodes) {
+    if (node.railId === railId) {
+      if (node.charge === 'positive') positive += 1;
+      else negative += 1;
+    }
+  }
+  return { positive, negative };
+}
+
+export function checkSameChargeRailCollision(state) {
+  if (state.status !== 'playing') return false;
+  for (const rail of state.rails) {
+    const { positive, negative } = getRailChargeCounts(state, rail.id);
+    if (positive >= 2 || negative >= 2) {
+      const chargeType = positive >= 2 ? 'SOLAR (+)' : 'LUNAR (-)';
+      rail.overloadFlash = 1.5;
+      state.status = 'lost';
+      state.loseReason = `Rail Short-Circuit on ${rail.label}: two ${chargeType} nodes touched the same rail!`;
+      const railNodes = state.nodes.filter((n) => n.railId === rail.id);
+      for (const n of railNodes) {
+        spawnBurst(state, n.x, n.y, '#ef4444', 20, 210, 0.7);
+      }
+      audio.playOverload();
+      triggerShake(state, 12, 0.45);
+      triggerFlash(state, '#ef4444', 0.5);
+      return true;
+    }
+  }
+  return false;
+}
