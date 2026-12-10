@@ -52,5 +52,25 @@ export function updateWind(state, dt) {
       wind.streakTimer = 0;
       spawnWindStreak(state, wind.direction, CANVAS_WIDTH, CANVAS_HEIGHT);
     }
+
+    wind.erosionTimer -= dt;
+    if (wind.erosionTimer <= 0) {
+      wind.erosionTimer = WIND_CONFIG.erosionInterval;
+      erodeWindwardFilament(state, wind.direction);
+    }
   }
+}
+
+function erodeWindwardFilament(state, direction) {
+  const lockedSlots = new Set(state.kilns.filter((k) => k.regulated).map((k) => k.slotId));
+  const exposed = state.nodes.filter((n) => !lockedSlots.has(n.slotId));
+  if (exposed.length === 0) return;
+
+  exposed.sort((a, b) => (direction > 0 ? a.x - b.x : b.x - a.x));
+  const target = exposed[0];
+  const idx = FILAMENT_ORDER.indexOf(target.filament);
+  target.filament = FILAMENT_ORDER[(idx + 1) % FILAMENT_ORDER.length];
+  target.erodedTimer = 0.85;
+  spawnBurst(state, target.x, target.y, '#fcd34d', 12, 130, 0.45);
+  showToast(state, `Desert Wind eroded ${target.label}'s glyph!`, 1.4);
 }
