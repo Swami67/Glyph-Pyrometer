@@ -85,3 +85,45 @@ function update(dt) {
   updateKilns(state, dt);
   evaluateKilnWinLose(state);
 }
+
+function togglePause() {
+  if (state.status === 'playing') state.status = 'paused';
+  else if (state.status === 'paused') state.status = 'playing';
+  syncToolbar();
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  audio.setMuted(state.muted);
+  syncToolbar();
+}
+
+function restartLevel() {
+  loadLevel(state.levelIndex);
+}
+
+btnLevel1.addEventListener('click', () => loadLevel(0));
+btnLevel2.addEventListener('click', () => loadLevel(1));
+btnPause.addEventListener('click', togglePause);
+btnRestart.addEventListener('click', restartLevel);
+btnMute.addEventListener('click', toggleMute);
+
+bindInput(canvas, state, {
+  restart: restartLevel,
+  togglePause,
+  toggleMute,
+  loadLevel,
+});
+
+loadLevel(0);
+
+let lastTs = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
+  update(dt);
+  renderScene(ctx, state);
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
