@@ -63,6 +63,36 @@ export function bindInput(canvas, state, callbacks) {
       const idx = Number(code.replace('Digit', '')) - 1;
       if (state.nodes[idx]) state.selectedNodeId = state.nodes[idx].id;
     }
+
+    if (code === 'KeyE') {
+      const node = getActiveNode(state);
+      if (node && isPlayerNearNode(state.player, node)) {
+        state.selectedNodeId = node.id;
+        cycleNodeFilament(state, node.id);
+      } else {
+        showToast(state, 'Step near a node to etch [E], or click it!', 1.4);
+      }
+    }
+
+    if (code === 'KeyQ') {
+      const node = getActiveNode(state);
+      if (node && isPlayerNearNode(state.player, node)) {
+        state.selectedNodeId = node.id;
+        transferNodeBetweenRails(state, node.id);
+      } else {
+        showToast(state, 'Step near a node to shift rails [Q], or drag it!', 1.4);
+      }
+    }
+
+    if (code === 'KeyZ' || code === 'KeyX') {
+      const node = getActiveNode(state);
+      if (node && isPlayerNearNode(state.player, node)) {
+        state.selectedNodeId = node.id;
+        shiftNodeHorizontally(state, node.id, code === 'KeyZ' ? -1 : 1);
+      } else {
+        showToast(state, 'Step near a node to slide [Z/X], or drag it!', 1.4);
+      }
+    }
   };
 
   const onKeyUp = (e) => {
