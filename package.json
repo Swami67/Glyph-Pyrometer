@@ -1,0 +1,18 @@
+{
+  "name": "glyph-pyrometer",
+  "version": "1.0.0",
+  "description": "G1266: Glyph Pyrometer - Match-driven 2D HTML5 Canvas platformer set in sandstone monolith courts. Etch filament colors, regulate kiln zones, prevent same-charge rail collisions, and time adjustments around eroding desert winds.",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8096"
+  },
+  "keywords": [
+    "html5-canvas",
+    "platformer",
+    "2d-game",
+    "pyrometer",
+    "glyph-pyrometer"
+  ],
+  "author": "Swami67",
+  "license": "MIT"
+}
