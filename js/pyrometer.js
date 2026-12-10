@@ -236,3 +236,148 @@ export function checkSameChargeRailCollision(state) {
   }
   return false;
 }
+
+export function renderPyrometer(ctx, state) {
+  const time = state.elapsed;
+  const selectedNode = state.nodes.find((n) => n.id === state.selectedNodeId) || null;
+  const selectedSlot = selectedNode ? getSlotById(state, selectedNode.slotId) : null;
+
+  // Draw inter-rail transfer conduits first
+  ctx.save();
+  ctx.strokeStyle = 'rgba(217, 119, 6, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 6]);
+  for (const slot of state.slots) {
+    for (const nId of slot.neighbors) {
+      if (slot.id >= nId) continue;
+      const other = getSlotById(state, nId);
+      if (!other || other.railId === slot.railId) continue;
+      ctx.beginPath();
+      ctx.moveTo(slot.x, slot.y);
+      ctx.lineTo(other.x, other.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // Draw copper obelisk rails
+  for (const rail of state.rails) {
+    const counts = getRailChargeCounts(state, rail.id);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = rail.overloadFlash > 0 ? '#ef4444' : '#78350f';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(rail.x1, rail.y);
+    ctx.lineTo(rail.x2, rail.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = rail.overloadFlash > 0 ? '#fca5a5' : '#d97706';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(rail.x1, rail.y);
+    ctx.lineTo(rail.x2, rail.y);
+    ctx.stroke();
+
+    // Rail polarity occupancy badge
+    const badgeX = rail.x1 - 12;
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const tags = [];
+    if (counts.positive > 0) tags.push(`+${counts.positive}`);
+    if (counts.negative > 0) tags.push(`-${counts.negative}`);
+    ctx.fillStyle = counts.positive > 1 || counts.negative > 1 ? '#fca5a5' : '#fde68a';
+    ctx.fillText(tags.length ? `[${tags.join(' ')}]` : '[ ]', badgeX, rail.y);
+    ctx.restore();
+  }
+
+  // Draw rail anchor slots
+  for (const slot of state.slots) {
+    const isNeighborOfSelected = selectedSlot && selectedSlot.neighbors.includes(slot.id);
+    const occupied = Boolean(getNodeAtSlot(state, slot.id));
+    const conflict = selectedNode && isNeighborOfSelected && wouldCauseSameChargeConflict(state, selectedNode, slot);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(slot.x, slot.y, isNeighborOfSelected && !occupied ? 12 : 9, 0, Math.PI * 2);
+    if (conflict && !occupied) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.strokeStyle = '#ef4444';
+    } else if (isNeighborOfSelected && !occupied) {
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.strokeStyle = '#fbbf24';
+    } else {
+      ctx.fillStyle = '#24170f';
+      ctx.strokeStyle = slot.kilnId ? '#f59e0b' : '#92400e';
+    }
+    ctx.lineWidth = state.hoveredSlotId === slot.id ? 3 : 2;
+    ctx.fill();
+    ctx.stroke();
+
+    if (conflict && !occupied) {
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', slot.x, slot.y + 0.5);
+    }
+    ctx.restore();
+  }
+
+  // Draw pyrometer nodes
+  for (const node of state.nodes) {
+    const fil = FILAMENTS[node.filament];
+    const chg = CHARGES[node.charge];
+    const isSelected = node.id === state.selectedNodeId;
+    const isNear = isPlayerNearNode(state.player, node);
+    const r = 19 + Math.sin(time * 4 + node.x * 0.02) * 1.1 + node.pulse * 8;
+
+    ctx.save();
+    // Outer aura
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = fil.glow;
+    ctx.fill();
+
+    // Selection or reach ring
+    if (isSelected || isNear) {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, r + 9, 0, Math.PI * 2);
+      ctx.strokeStyle = isSelected ? '#fef08a' : 'rgba(254, 240, 138, 0.5)';
+      ctx.lineWidth = isSelected ? 2.5 : 1.5;
+      ctx.setLineDash(isSelected ? [] : [4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Core orb
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#1f150e';
+    ctx.fill();
+    ctx.strokeStyle = chg.color;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Inner filament glyph
+    drawFilamentGlyph(ctx, fil.glyph, node.x, node.y, 10, fil.color);
+
+    // Charge polarity badge
+    ctx.beginPath();
+    ctx.arc(node.x + 15, node.y - 15, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = chg.color;
+    ctx.fill();
+    ctx.fillStyle = '#140f0b';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(chg.symbol, node.x + 15, node.y - 14.5);
+
+    // Node index label
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText(node.id.toUpperCase(), node.x, node.y + r + 13);
+    ctx.restore();
+  }
+}
