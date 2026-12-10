@@ -146,4 +146,61 @@ export function renderScene(ctx, state) {
 
   ctx.restore();
   renderHud(ctx, state);
+  renderOverlay(ctx, state);
+}
+
+function renderOverlay(ctx, state) {
+  if (state.status === 'playing') return;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(12, 8, 5, 0.72)';
+  ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
+
+  const boxW = 540;
+  const boxH = 210;
+  const bx = (CANVAS_WIDTH - boxW) * 0.5;
+  const by = (CANVAS_HEIGHT - boxH) * 0.5 + 24;
+
+  ctx.fillStyle = '#24170f';
+  ctx.strokeStyle =
+    state.status === 'won' ? '#34d399' : state.status === 'lost' ? '#ef4444' : '#f59e0b';
+  ctx.lineWidth = 3;
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeRect(bx, by, boxW, boxH);
+
+  ctx.textAlign = 'center';
+  if (state.status === 'paused') {
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 28px "Segoe UI", sans-serif';
+    ctx.fillText('COURT PAUSED', CANVAS_WIDTH * 0.5, by + 62);
+    ctx.fillStyle = '#e7d5bc';
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillText('Press [P] to resume or [R] to restart stage.', CANVAS_WIDTH * 0.5, by + 114);
+  } else if (state.status === 'won') {
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 28px "Segoe UI", sans-serif';
+    const headline = state.levelId === 1 ? 'COURT 1 REGULATED!' : 'ALL MONOLITH KILNS STABILIZED!';
+    ctx.fillText(headline, CANVAS_WIDTH * 0.5, by + 58);
+    ctx.fillStyle = '#e7d5bc';
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillText(`Completed in ${state.elapsed.toFixed(1)}s with zero melted cores.`, CANVAS_WIDTH * 0.5, by + 100);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 14px monospace';
+    const nextHint =
+      state.levelId === 1
+        ? 'Press [Enter] / Click for Level 2   |   [R] Replay'
+        : 'Press [R] to Replay   |   Switch Level Above';
+    ctx.fillText(nextHint, CANVAS_WIDTH * 0.5, by + 154);
+  } else {
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 28px "Segoe UI", sans-serif';
+    ctx.fillText('PYROMETER FAILURE', CANVAS_WIDTH * 0.5, by + 56);
+    ctx.fillStyle = '#fecaca';
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillText(state.loseReason || 'A fragile core melted.', CANVAS_WIDTH * 0.5, by + 104);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('Press [R] or Click Canvas for Instant Restart', CANVAS_WIDTH * 0.5, by + 154);
+  }
+  ctx.restore();
 }
