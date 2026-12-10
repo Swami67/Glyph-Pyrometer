@@ -137,6 +137,15 @@ export function renderScene(ctx, state) {
   renderWind(ctx, state);
   renderParticles(ctx, state);
 
+  // Thermal danger edge pulse when any unregulated core exceeds danger threshold
+  const maxHeat = state.kilns.reduce((m, k) => (k.regulated ? m : Math.max(m, k.heat)), 0);
+  if (maxHeat >= 72 && state.status === 'playing') {
+    const pulse = 0.08 + Math.abs(Math.sin(state.elapsed * 7)) * 0.14;
+    ctx.strokeStyle = `rgba(239, 68, 68, ${pulse * 3.2})`;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, HUD_HEIGHT + 4, CANVAS_WIDTH - 8, CANVAS_HEIGHT - HUD_HEIGHT - 8);
+  }
+
   if (state.flashAlpha > 0) {
     ctx.fillStyle = state.flashColor;
     ctx.globalAlpha = state.flashAlpha;
