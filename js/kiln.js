@@ -82,3 +82,85 @@ export function evaluateKilnWinLose(state) {
     triggerFlash(state, '#34d399', 0.3);
   }
 }
+
+export function renderKilns(ctx, state) {
+  const time = state.elapsed;
+
+  for (const kiln of state.kilns) {
+    const targetFil = FILAMENTS[kiln.targetFilament];
+    const slot = getSlotById(state, kiln.slotId);
+    const cx = kiln.x + kiln.w * 0.5;
+    const cy = kiln.y + kiln.h * 0.5;
+
+    // Conduit beam from linked slot to kiln
+    if (slot) {
+      ctx.save();
+      ctx.strokeStyle =
+        kiln.linkState === 'matched' || kiln.linkState === 'regulated'
+          ? targetFil.color
+          : kiln.linkState === 'mismatched'
+            ? '#ef4444'
+            : 'rgba(180, 130, 80, 0.35)';
+      ctx.lineWidth = kiln.linkState === 'matched' || kiln.linkState === 'regulated' ? 4 : 2;
+      ctx.beginPath();
+      ctx.moveTo(slot.x, slot.y);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    // Kiln sandstone housing
+    ctx.fillStyle = '#3b2416';
+    ctx.strokeStyle = kiln.regulated ? '#34d399' : kiln.heat > THERMAL.dangerThreshold ? '#ef4444' : '#9a683a';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(kiln.x, kiln.y, kiln.w, kiln.h);
+    ctx.strokeRect(kiln.x, kiln.y, kiln.w, kiln.h);
+
+    // Top pediment
+    ctx.fillStyle = '#5c3822';
+    ctx.fillRect(kiln.x - 4, kiln.y - 6, kiln.w + 8, 8);
+
+    // Fragile core crystal inside furnace aperture
+    const heatRatio = kiln.heat / THERMAL.maxHeat;
+    const pulse = kiln.heat > THERMAL.dangerThreshold ? Math.sin(time * 16) * 2.5 : 0;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, 15 + pulse * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = kiln.regulated
+      ? 'rgba(52, 211, 153, 0.25)'
+      : `rgba(${Math.round(120 + heatRatio * 135)}, ${Math.round(170 - heatRatio * 140)}, 60, 0.32)`;
+    ctx.fill();
+
+    // Target glyph crest above core
+    drawFilamentGlyph(ctx, targetFil.glyph, cx, cy + 4, 10, targetFil.color);
+
+    // Core fracture lines at high heat
+    if (heatRatio > 0.55 && !kiln.regulated) {
+      ctx.strokeStyle = heatRatio > 0.8 ? '#fecaca' : '#fca5a5';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, cy - 4);
+      ctx.lineTo(cx - 1, cy + 3);
+      ctx.lineTo(cx - 6, cy + 12);
+      ctx.stroke();
+    }
+
+    // Mini Heat & Regulation bars below kiln
+    const barW = kiln.w;
+    ctx.fillStyle = '#140c07';
+    ctx.fillRect(kiln.x, kiln.y + kiln.h + 4, barW, 5);
+    ctx.fillStyle = heatRatio > 0.72 ? '#ef4444' : '#f97316';
+    ctx.fillRect(kiln.x, kiln.y + kiln.h + 4, barW * heatRatio, 5);
+
+    ctx.fillStyle = '#140c07';
+    ctx.fillRect(kiln.x, kiln.y + kiln.h + 11, barW, 5);
+    ctx.fillStyle = kiln.regulated ? '#34d399' : targetFil.color;
+    ctx.fillRect(kiln.x, kiln.y + kiln.h + 11, barW * (kiln.regulation / THERMAL.regulationTarget), 5);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(kiln.regulated ? 'LOCKED' : `${Math.round(kiln.heat)}% HEAT`, cx, kiln.y - 12);
+    ctx.restore();
+  }
+}
