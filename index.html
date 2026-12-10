@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1266: Glyph Pyrometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="title-block">
+        <span class="badge">G1266</span>
+        <h1>Glyph Pyrometer</h1>
+        <span class="subtitle">Sandstone Monolith Pyrometer Platformer</span>
+      </div>
+      <div class="toolbar">
+        <button id="btn-level-1" class="nav-btn active" type="button">Level 1: Two-Node Court</button>
+        <button id="btn-level-2" class="nav-btn" type="button">Level 2: Windward Network</button>
+        <button id="btn-pause" class="action-btn" type="button" title="Pause / Resume (P)">Pause [P]</button>
+        <button id="btn-restart" class="action-btn" type="button" title="Instant Restart (R)">Restart [R]</button>
+        <button id="btn-mute" class="action-btn" type="button" title="Toggle Audio (M)">Sound: On [M]</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1120" height="640"></canvas>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="control-pill"><strong>Move:</strong> A / D or &larr; / &rarr;</div>
+      <div class="control-pill"><strong>Jump:</strong> W / &uarr; / Space</div>
+      <div class="control-pill"><strong>Select Node:</strong> 1-4 / Tab / Click</div>
+      <div class="control-pill"><strong>Etch Filament:</strong> E or Click Node</div>
+      <div class="control-pill"><strong>Shift Rail Slot:</strong> Q / Z / X or Drag Node</div>
+      <div class="control-pill"><strong>Restart:</strong> R</div>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
