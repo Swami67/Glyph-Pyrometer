@@ -60,3 +60,25 @@ export function updateKilns(state, dt) {
     }
   }
 }
+
+export function evaluateKilnWinLose(state) {
+  if (state.status !== 'playing') return;
+
+  for (const kiln of state.kilns) {
+    if (kiln.heat >= THERMAL.maxHeat) {
+      state.status = 'lost';
+      state.loseReason = `Fragile Core Melted inside ${kiln.label}!`;
+      spawnCoreShards(state, kiln.x + kiln.w * 0.5, kiln.y + kiln.h * 0.5, '#fb7185');
+      audio.playMeltdown();
+      triggerShake(state, 13, 0.45);
+      triggerFlash(state, '#f97316', 0.48);
+      return;
+    }
+  }
+
+  if (state.kilns.length > 0 && state.kilns.every((k) => k.regulated)) {
+    state.status = 'won';
+    audio.playVictory();
+    triggerFlash(state, '#34d399', 0.3);
+  }
+}
