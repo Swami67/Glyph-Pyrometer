@@ -57,3 +57,58 @@ export function getNearestReachableNode(state) {
   }
   return best;
 }
+
+export function cycleNodeFilament(state, nodeId) {
+  const node = state.nodes.find((n) => n.id === nodeId);
+  if (!node) return false;
+
+  const idx = FILAMENT_ORDER.indexOf(node.filament);
+  const nextIdx = (idx + 1) % FILAMENT_ORDER.length;
+  node.filament = FILAMENT_ORDER[nextIdx];
+  node.erodedTimer = 0;
+  node.pulse = 0.35;
+  state.player.etchPulse = 0.25;
+
+  const fil = FILAMENTS[node.filament];
+  spawnBurst(state, node.x, node.y, fil.color, 14, 145, 0.45);
+  audio.playEtch(nextIdx);
+  showToast(state, `${node.label} etched to ${fil.label}`, 1.2);
+  return true;
+}
+
+export function drawFilamentGlyph(ctx, glyph, x, y, radius, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.translate(x, y);
+
+  if (glyph === 'diamond') {
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(radius * 0.8, 0);
+    ctx.lineTo(0, radius);
+    ctx.lineTo(-radius * 0.8, 0);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (glyph === 'crescent') {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.85, -Math.PI * 0.75, Math.PI * 0.75, false);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(radius * 0.2, 0, radius * 0.45, -Math.PI * 0.6, Math.PI * 0.6, false);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const px = Math.cos(a) * radius * 0.85;
+      const py = Math.sin(a) * radius * 0.85;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
